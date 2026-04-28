@@ -1,57 +1,62 @@
 # ImpactFlow - Community Needs & Volunteer Coordination Platform
 
-ImpactFlow is a platform that connects volunteers with community needs in real-time. It automatically discovers problems from social media, allows manual reporting, and uses AI to prioritize urgent situations.
+ImpactFlow is a comprehensive platform built for the Google Solution Challenge that connects volunteers, NGOs, educators, and community members in real-time. It provides a robust ecosystem for managing community needs, volunteer coordination, and virtual class scheduling, powered by AI and real-time data integrations.
 
-## Features
+## Core Features
 
-### 🎯 Core Functionality
-- **Community Needs Discovery** - Browse and search for community problems by location, urgency, and keywords
-- **Social Media Integration** - Automatically scrape needs from Twitter, Facebook, Instagram, and YouTube
-- **AI-Based Priority Scoring** - Intelligent scoring system that ranks problems by urgency and impact
-- **Manual Problem Reporting** - Easy-to-use form for users to report community issues
-- **Volunteer Matching** - Connect skilled volunteers with specific needs
+### Community Needs Discovery & Management
+- Problem Discovery: Browse and search for community problems by location, urgency, and keywords.
+- Social Media Integration: Automatically aggregate needs from platforms like Twitter, Facebook, Instagram, and YouTube.
+- AI-Based Priority Scoring: Intelligent scoring system that ranks problems by urgency, social engagement, and impact.
+- Manual Problem Reporting: User-friendly forms for community members to report local issues with detailed descriptions, locations, and urgency levels.
+- Volunteer Matching: Connect skilled volunteers with specific needs based on availability and skills.
 
-### 📊 Dashboard Features
-- Real-time metrics on community needs and volunteer activity
-- Urgency heatmap visualization
-- Activity feed showing recent updates
-- Success rate tracking
+### AI Chatbot Assistant
+- Groq API Integration: Powered by the Groq AI SDK for blazing-fast inference.
+- Real-time Data Access: The chatbot retrieves and reasons over live community needs and volunteer data directly from the Supabase database.
+- Interactive Assistance: Provides helpful, data-driven responses regarding active issues and community engagement to guide users efficiently.
 
-### 🔍 Search & Filter
-- Search by keyword and location
-- Filter by urgency level (Critical, High, Medium, Low)
-- Real-time filtering with instant results
-- Area-based problem discovery
+### Unified Authentication & User Management
+- Multi-Provider Login: Supports seamless, secure authentication via Google OAuth and manual username/password logins.
+- Email Verification: Enforces email verification as a prerequisite for first-time login for new users to maintain platform security.
+- Role-Based Access Control: Distinct interfaces and permissions for Admin, Faculty, Student, and Volunteer/NGO roles.
 
-## Workflow
+### Educational Class Scheduling & Management
+- Two-Step Scheduling Workflow: Admins can define class details and timings before managing or auto-generating Zoom meeting links.
+- Conflict Validation: Built-in checks prevent scheduling conflicts if a faculty member is already booked.
+- Past Classes Management: Interfaces to view past class recordings via a video player modal and manage existing records.
+- Student Enrollment: Streamlined student interface that filters out already enrolled classes to prevent redundant enrollment attempts.
+- Faculty Dashboard: Simplified class request flows with intuitive date and time pickers.
+- Data Export: Robust CSV export functionality for admins to capture critical class metadata such as topic names, trainers, dates, and timings.
+
+## User Workflows
 
 ### For Volunteers
-1. **Sign Up** - Create an account as a volunteer
-2. **Browse Needs** - Visit the Needs page to see community problems
-3. **Filter & Search** - Use filters to find needs in your area or matching your skills
-4. **Respond** - Connect with NGOs or individuals to help
-5. **Track Progress** - Monitor the status of needs you're helping with
+1. Sign Up: Create an account and verify your email.
+2. Browse Needs: Visit the active needs portal to view community problems.
+3. Filter & Search: Utilize location and skill-based filters to find relevant opportunities.
+4. Respond: Connect with coordinators or individuals to offer assistance.
+5. Track Progress: Monitor the status of the initiatives you are involved in.
 
-### For NGOs/Coordinators
-1. **Sign Up** - Create an account as an NGO/Coordinator
-2. **Access Dashboard** - View overview of community needs and volunteer activity
-3. **Discover Problems** - Use the Discover page to find problems from social media
-4. **Create Needs** - Add community needs manually or import from social media
-5. **Match Volunteers** - Use the volunteer matching system to connect with helpers
-6. **Track Progress** - Monitor resolution status and success rates
+### For Admins & Coordinators
+1. Dashboard Access: View comprehensive metrics on community needs and volunteer activity.
+2. Class Management: Schedule classes, manage Zoom links, and oversee faculty assignments.
+3. Data Export: Export class and enrollment data for external reporting.
+4. Volunteer Matching: Oversee the connection between reported needs and available volunteers.
 
-### For Community Members
-1. **Report Problems** - Use the Submit form to report community issues
-2. **Provide Details** - Include location, description, and urgency level
-3. **Add Tags** - Categorize the problem for better matching
-4. **Track Resolution** - Monitor the status of reported problems
+### For Students
+1. Enrollment: Browse available classes filtered to show only un-enrolled options.
+2. Participation: Access Zoom links and class details for enrolled courses.
+3. Review: View recordings of past classes.
 
 ## Getting Started
 
 ### Prerequisites
 - Node.js 18+ installed
-- Supabase account (for database)
+- Supabase account for backend database and authentication
+- Groq API key for the AI Chatbot Assistant
 - (Optional) Social media API keys for real-time scraping
+- (Optional) Zoom API credentials for automated meeting link generation
 
 ### Installation
 
@@ -71,10 +76,11 @@ npm install
 cp .env.local.example .env.local
 ```
 
-Edit `.env.local` and add your Supabase credentials:
+Edit `.env.local` and add your required credentials:
 ```env
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+GROQ_API_KEY=your_groq_api_key
 ```
 
 4. Run the development server:
@@ -82,17 +88,17 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 npm run dev
 ```
 
-5. Open [http://localhost:3000](http://localhost:3000) with your browser
+5. Open http://localhost:3000 with your browser to see the application.
 
 ## Database Setup
 
 ### Supabase Setup
 
-1. Create a new project at [supabase.com](https://supabase.com)
-2. Run the following SQL in the SQL Editor:
+1. Create a new project at supabase.com
+2. Set up your database schema using the following SQL commands in the SQL Editor:
 
 ```sql
--- Create tables
+-- Create core tables
 CREATE TABLE profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id),
   email TEXT,
@@ -133,174 +139,87 @@ CREATE TABLE tasks (
   created_at TIMESTAMP DEFAULT NOW()
 );
 
--- Create indexes
+-- Note: Additional tables for classes, enrollments, and faculty scheduling are required based on platform features.
+
+-- Create indexes for performance
 CREATE INDEX idx_needs_location ON needs(location);
 CREATE INDEX idx_needs_urgency ON needs(urgency_level);
 CREATE INDEX idx_needs_priority_score ON needs(priority_score DESC);
 
 -- Row Level Security (RLS) Policies
--- Enable RLS on profiles table
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
 
--- Allow authenticated users to view their own profile
-CREATE POLICY "Users can view own profile" ON profiles
-  FOR SELECT USING (auth.uid() = id);
-
--- Allow authenticated users to update their own profile
-CREATE POLICY "Users can update own profile" ON profiles
-  FOR UPDATE USING (auth.uid() = id);
-
--- Allow authenticated users to insert their own profile
-CREATE POLICY "Users can insert own profile" ON profiles
-  FOR INSERT WITH CHECK (auth.uid() = id);
+CREATE POLICY "Users can view own profile" ON profiles FOR SELECT USING (auth.uid() = id);
+CREATE POLICY "Users can update own profile" ON profiles FOR UPDATE USING (auth.uid() = id);
+CREATE POLICY "Users can insert own profile" ON profiles FOR INSERT WITH CHECK (auth.uid() = id);
 ```
 
 ## Social Media Integration
 
-The platform includes social media scraping capabilities to automatically discover community needs. Currently, it uses mock data for demonstration.
+The platform includes social media scraping capabilities to automatically discover community needs. 
 
 To enable real-time social media scraping:
+1. See SOCIAL_MEDIA_SETUP.md for detailed instructions.
+2. Obtain API keys from Twitter, Facebook, Instagram, and/or YouTube.
+3. Add API keys to your environment variables.
+4. Update the scraper service with real API calls.
 
-1. See [SOCIAL_MEDIA_SETUP.md](./SOCIAL_MEDIA_SETUP.md) for detailed instructions
-2. Obtain API keys from Twitter, Facebook, Instagram, and/or YouTube
-3. Add API keys to your environment variables
-4. Update the scraper service with real API calls
-
-### Quick Start with Mock Data
-
-The current implementation includes mock data that demonstrates the functionality:
-
-1. Navigate to `/discover`
-2. Enter a search term (e.g., "water shortage")
-3. Optionally enter a location
-4. Click "Search Social Media"
-5. View results sorted by priority
+For demonstration purposes, the current implementation provides mock data when searching through the /discover route.
 
 ## Project Structure
 
-```
+```text
 src/
 ├── app/
-│   ├── auth/
-│   │   ├── login/          # Login page
-│   │   └── signup/         # Signup page
-│   ├── dashboard/          # NGO dashboard
-│   ├── discover/           # Social media discovery
-│   ├── needs/
-│   │   ├── page.tsx        # Browse needs
-│   │   └── submit/         # Submit new need
-│   ├── volunteers/         # Volunteer listing
-│   └── page.tsx            # Landing page
-├── components/
-│   ├── atoms/              # Small UI components
-│   ├── molecules/          # Medium UI components
-│   └── organisms/          # Large UI components
-├── lib/
-│   ├── database.types.ts   # TypeScript types
-│   └── supabase.ts        # Supabase client
-└── services/
-    ├── auth.ts             # Authentication service
-    ├── needs.ts            # Needs service
-    ├── volunteers.ts       # Volunteers service
-    └── socialMediaScraper.ts  # Social media scraper
+│   ├── api/            # API Routes (including AI Chatbot and generation routes)
+│   ├── auth/           # Authentication pages (Login, Signup)
+│   ├── dashboard/      # Admin and NGO dashboards
+│   ├── discover/       # Social media discovery interface
+│   ├── needs/          # Community needs listing and submission
+│   ├── volunteers/     # Volunteer management
+│   └── page.tsx        # Main landing page
+├── components/         # Reusable UI components (Atoms, Molecules, Organisms)
+├── lib/                # Shared utilities, database types, and Supabase client
+└── services/           # Core business logic (Auth, Needs, Volunteers, Scraper)
 ```
 
 ## Technology Stack
 
-- **Framework**: Next.js 16 with App Router
-- **UI**: React 19 with Tailwind CSS
-- **Database**: Supabase (PostgreSQL)
-- **Authentication**: Supabase Auth
-- **Icons**: Lucide React
-- **Language**: TypeScript
-
-## Key Features Explained
-
-### AI-Based Priority Scoring
-
-The system automatically calculates priority scores for each need based on:
-
-- **Urgency Detection**: Keywords like "emergency", "critical", "urgent" increase score
-- **Social Engagement**: Higher likes, shares, and comments increase priority
-- **Recency**: More recent posts get higher priority
-- **Content Analysis**: Problem severity assessment
-
-### Area-Based Discovery
-
-Users can:
-- Search by specific location or area
-- Filter needs by geographic region
-- View problems sorted by proximity
-- Import social media results by location
-
-### Manual Problem Submission
-
-Users can:
-- Report problems with detailed descriptions
-- Specify urgency level
-- Add location information
-- Include tags for categorization
-- Track submission status
-
-## Development
-
-### Available Scripts
-
-```bash
-npm run dev      # Start development server
-npm run build    # Build for production
-npm run start    # Start production server
-npm run lint     # Run ESLint
-```
-
-### Adding New Features
-
-1. Create a new service in `src/services/`
-2. Add TypeScript types in `src/lib/database.types.ts`
-3. Create UI components in `src/components/`
-4. Add pages in `src/app/`
-5. Update the navbar if needed
+- Framework: Next.js 16 with App Router
+- UI Library: React 19
+- Styling: Tailwind CSS 4
+- Database & Backend: Supabase (PostgreSQL)
+- Authentication: Supabase Auth
+- AI SDK: Groq SDK
+- Icons: Lucide React
+- Language: TypeScript
 
 ## Deployment
 
-### Vercel (Recommended)
+The application is optimized for deployment on Vercel:
 
-1. Push your code to GitHub
-2. Import project in [Vercel](https://vercel.com)
-3. Add environment variables
-4. Deploy
+1. Push your code to a GitHub repository.
+2. Import the project into Vercel.
+3. Configure the environment variables (Supabase URL/Key, Groq API Key).
+4. Deploy the application.
 
-### Other Platforms
-
-The app can be deployed to any platform that supports Next.js:
-- Netlify
-- Railway
-- AWS Amplify
-- Digital Ocean App Platform
+Alternative deployment platforms include Netlify, Railway, AWS Amplify, and Digital Ocean App Platform.
 
 ## Contributing
 
-Contributions are welcome! Please:
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Submit a pull request
+Contributions are welcome! Please follow these steps:
+1. Fork the repository.
+2. Create a feature branch.
+3. Commit your changes with clear, descriptive messages.
+4. Submit a pull request for review.
 
 ## License
 
 This project is open source and available under the MIT License.
 
-## Support
-
-For issues or questions:
-- Check the [SOCIAL_MEDIA_SETUP.md](./SOCIAL_MEDIA_SETUP.md) for social media integration
-- Review the code comments for detailed explanations
-- Open an issue on GitHub for bugs or feature requests
-
 ## Acknowledgments
 
-- Built for Google Solution Challenge
-- Uses Supabase for backend services
-- UI inspired by modern design systems
-- Social media integration architecture for community impact
+- Developed for the Google Solution Challenge.
+- Powered by Supabase for scalable backend services and authentication.
+- AI features accelerated by the Groq API.
+- UI built with modern, responsive design principles.
